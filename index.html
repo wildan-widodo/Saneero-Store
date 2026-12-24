@@ -53,7 +53,6 @@
         <button type="button" data-pin="0" class="pin-btn btn-tap rounded-xl bg-slate-100 py-3 text-base font-semibold text-slate-900 hover:bg-slate-200">0</button>
         <button type="button" id="pinBack" class="btn-tap rounded-xl bg-slate-100 py-3 text-xs font-semibold text-slate-600 hover:bg-slate-200">⌫</button>
       </div>
-      <p class="mt-4 text-center text-[11px] text-slate-400">PIN default demo: <span class="font-semibold text-slate-600">1234</span> (bisa diubah di Pengaturan)</p>
     </div>
   </div>
 
@@ -67,7 +66,7 @@
             <h1 class="truncate text-sm font-bold text-slate-900 md:text-base">SANEERO Pusat</h1>
             <span id="connBadge" class="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Mode Demo</span>
           </div>
-          <p class="truncate text-[11px] text-slate-500">Kontrol stok, Google Drive, kas, bon &amp; produksi grosir</p>
+          <p class="truncate text-[11px] text-slate-500">Dashboard pantau pusat (eksekusi di aplikasi Gudang, Keuangan &amp; Produksi)</p>
         </div>
       </div>
 
@@ -125,7 +124,7 @@
               <h2 class="text-sm font-bold text-slate-900">Arus Kas &amp; Pengeluaran</h2>
               <p class="text-xs text-slate-500">Ringkasan uang masuk vs keluar (operasional, gaji, kain/produksi)</p>
             </div>
-            <button type="button" id="openCashModalBtn" class="btn-tap rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">+ Catat Kas</button>
+            <span class="text-[11px] font-medium text-slate-400">Input di app Keuangan</span>
           </div>
           <div class="relative h-64 w-full">
             <canvas id="cashChart"></canvas>
@@ -248,10 +247,7 @@
             <option value="low">Stok Menipis</option>
           </select>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" id="openSaleModalBtn" class="btn-tap rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50">Catat Grosir Keluar</button>
-          <button type="button" id="openArticleModalBtn" class="btn-tap rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">+ Artikel</button>
-        </div>
+        <span class="text-[11px] font-medium text-slate-500">Mode Pantau (Kelola di app Gudang)</span>
       </div>
 
       <div id="catalogGrid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
@@ -264,7 +260,7 @@
           <button type="button" data-op-mode="produksi" class="op-mode-btn rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm">Produksi (SPK)</button>
           <button type="button" data-op-mode="bon" class="op-mode-btn rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600">Bon Toko</button>
         </div>
-        <button type="button" id="openBatchModalBtn" class="btn-tap rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">+ Batch SPK</button>
+        <div id="opActionBtns" class="text-[11px] font-medium text-slate-500">Mode Pantau (Eksekusi di app Produksi &amp; Keuangan)</div>
       </div>
 
       <div id="opProduksiView" class="space-y-3"></div>
@@ -416,15 +412,15 @@
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="mb-1 block font-medium text-slate-700" for="artHpp">HPP (Modal)</label>
-            <input id="artHpp" type="number" min="0" required class="w-full rounded-lg border border-slate-200 px-2 py-2" />
+            <input id="artHpp" type="text" inputmode="numeric"  required class="w-full rounded-lg border border-slate-200 px-2 py-2 money-input" / placeholder="0">
           </div>
           <div>
             <label class="mb-1 block font-medium text-slate-700" for="artWholesale">Harga Grosir</label>
-            <input id="artWholesale" type="number" min="0" required class="w-full rounded-lg border border-slate-200 px-2 py-2" />
+            <input id="artWholesale" type="text" inputmode="numeric"  required class="w-full rounded-lg border border-slate-200 px-2 py-2 money-input" / placeholder="0">
           </div>
           <div>
             <label class="mb-1 block font-medium text-slate-700" for="artRetail">Ref. Ecer</label>
-            <input id="artRetail" type="number" min="0" class="w-full rounded-lg border border-slate-200 px-2 py-2" />
+            <input id="artRetail" type="text" inputmode="numeric"  class="w-full rounded-lg border border-slate-200 px-2 py-2 money-input" / placeholder="0">
           </div>
         </div>
         <div>
@@ -446,7 +442,10 @@
           <input id="artImageFile" type="file" accept="image/*" class="w-full text-[11px] text-slate-600" />
           <p id="uploadStatus" class="mt-1 hidden text-[11px] text-emerald-700"></p>
         </div>
-        <button type="submit" class="btn-tap w-full rounded-lg bg-slate-900 py-2.5 text-xs font-semibold text-white hover:bg-slate-800">Simpan Artikel</button>
+        <div class="flex gap-2">
+          <button type="button" id="deleteArtFromModalBtn" class="btn-tap hidden rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-100">Hapus</button>
+          <button type="submit" class="btn-tap flex-1 rounded-lg bg-slate-900 py-2.5 text-xs font-semibold text-white hover:bg-slate-800">Simpan Artikel</button>
+        </div>
       </form>
     </div>
   </div>
@@ -490,7 +489,7 @@
           </div>
           <div>
             <label class="mb-1 block font-medium text-slate-700" for="salePaid">DP / Dibayar (Rp)</label>
-            <input id="salePaid" type="number" min="0" value="0" class="w-full rounded-lg border border-slate-200 px-2.5 py-2" />
+            <input id="salePaid" type="text" inputmode="numeric"  value="0" class="w-full rounded-lg border border-slate-200 px-2.5 py-2 money-input" / placeholder="0">
           </div>
         </div>
         <p id="salePreview" class="rounded-lg bg-slate-50 px-3 py-2 text-[11px] font-medium text-slate-700">Total: Rp0</p>
@@ -537,7 +536,7 @@
         </div>
         <div>
           <label class="mb-1 block font-medium text-slate-700" for="cfAmount">Nominal (Rp)</label>
-          <input id="cfAmount" type="number" min="1" required placeholder="250000" class="w-full rounded-lg border border-slate-200 px-2.5 py-2" />
+          <input id="cfAmount" type="text" inputmode="numeric"  required placeholder="250000" class="w-full rounded-lg border border-slate-200 px-2.5 py-2 money-input" />
         </div>
         <div>
           <label class="mb-1 block font-medium text-slate-700" for="cfNote">Keterangan</label>
@@ -560,16 +559,21 @@
           <label class="mb-1 block font-medium text-slate-700" for="btArticle">Artikel Tujuan</label>
           <select id="btArticle" required class="w-full rounded-lg border border-slate-200 px-2.5 py-2"></select>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="mb-1 block font-medium text-slate-700" for="btRolls">Pakai Kain (Roll)</label>
+            <input id="btRolls" type="number" min="0" step="0.5" value="1" required class="w-full rounded-lg border border-slate-200 px-2 py-2" />
+          </div>
           <div>
             <label class="mb-1 block font-medium text-slate-700" for="btQty">Target (pcs)</label>
-            <input id="btQty" type="number" min="1" value="60" required class="w-full rounded-lg border border-slate-200 px-2.5 py-2" />
+            <input id="btQty" type="number" min="1" value="60" required class="w-full rounded-lg border border-slate-200 px-2 py-2" />
           </div>
           <div>
-            <label class="mb-1 block font-medium text-slate-700" for="btCost">Estimasi Biaya</label>
-            <input id="btCost" type="number" min="0" value="2500000" required class="w-full rounded-lg border border-slate-200 px-2.5 py-2" />
+            <label class="mb-1 block font-medium text-slate-700" for="btCost">Biaya (Rp)</label>
+            <input id="btCost" type="text" inputmode="numeric"  value="2.500.000" required class="w-full rounded-lg border border-slate-200 px-2 py-2 money-input" / placeholder="0">
           </div>
         </div>
+        <p id="btRollInfo" class="text-[11px] text-slate-500">Sisa stok kain saat ini: 0 roll</p>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="mb-1 block font-medium text-slate-700" for="btVendor">Vendor / PJ</label>
@@ -580,7 +584,71 @@
             <input id="btEta" type="date" required class="w-full rounded-lg border border-slate-200 px-2.5 py-2" />
           </div>
         </div>
-        <button type="submit" class="btn-tap w-full rounded-lg bg-slate-900 py-2.5 text-xs font-semibold text-white hover:bg-slate-800">Mulai Batch SPK</button>
+        <button type="submit" class="btn-tap w-full rounded-lg bg-slate-900 py-2.5 text-xs font-semibold text-white hover:bg-slate-800">Mulai Batch &amp; Potong Kain</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Tambah Stok Kain (Roll) -->
+  <div id="fabricModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
+      <div class="mb-3 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Tambah Stok Kain (Roll)</h3>
+        <button type="button" data-close="fabricModal" class="rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100">Tutup</button>
+      </div>
+      <form id="fabricForm" class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="mb-1 block font-medium text-slate-700" for="fabRolls">Jumlah Roll</label>
+            <input id="fabRolls" type="number" min="0.5" step="0.5" value="2" required class="w-full rounded-lg border border-slate-200 px-2.5 py-2" />
+          </div>
+          <div>
+            <label class="mb-1 block font-medium text-slate-700" for="fabCost">Total Biaya (Rp)</label>
+            <input id="fabCost" type="text" inputmode="numeric"  value="4.300.000" class="w-full rounded-lg border border-slate-200 px-2.5 py-2 money-input" / placeholder="0">
+          </div>
+        </div>
+        <div>
+          <label class="mb-1 block font-medium text-slate-700" for="fabNote">Jenis / Warna Kain</label>
+          <input id="fabNote" required placeholder="Misal: Cotton Combed 30s Hitam" class="w-full rounded-lg border border-slate-200 px-2.5 py-2" />
+        </div>
+        <button type="submit" class="btn-tap w-full rounded-lg bg-slate-900 py-2.5 text-xs font-semibold text-white hover:bg-slate-800">Simpan Stok Kain</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Lanjut Tahap Batch & Catat Reject -->
+  <div id="advanceBatchModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
+      <div class="mb-3 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Pindahkan Tahap Produksi</h3>
+        <button type="button" data-close="advanceBatchModal" class="rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100">Tutup</button>
+      </div>
+      <form id="advanceBatchForm" class="space-y-3 text-xs">
+        <input type="hidden" id="advBatchId" />
+        <p id="advBatchInfo" class="rounded-lg bg-slate-50 px-3 py-2 text-slate-700 font-medium"></p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="mb-1 block font-medium text-slate-700" for="advRejectQty">Kaos Reject (pcs)</label>
+            <input id="advRejectQty" type="number" min="0" value="0" class="w-full rounded-lg border border-slate-200 px-2.5 py-2" />
+          </div>
+          <div>
+            <label class="mb-1 block font-medium text-slate-700" for="advRejectReason">Alasan Reject</label>
+            <select id="advRejectReason" class="w-full rounded-lg border border-slate-200 px-2 py-2">
+              <option>Sablon miring / retak</option>
+              <option>Jahitan meleset / lepas</option>
+              <option>Kain sobek / bolong</option>
+              <option>Noda / kotor</option>
+              <option>Salah ukuran</option>
+              <option>Lainnya</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="mb-1 block font-medium text-slate-700" for="advRejectNote">Catatan Reject (Opsional)</label>
+          <input id="advRejectNote" placeholder="Misal: area dada kanan luntur" class="w-full rounded-lg border border-slate-200 px-2.5 py-2" />
+        </div>
+        <p id="advPassPreview" class="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] font-semibold text-emerald-800"></p>
+        <button type="submit" class="btn-tap w-full rounded-lg bg-slate-900 py-2.5 text-xs font-semibold text-white hover:bg-slate-800">Konfirmasi &amp; Update Stok</button>
       </form>
     </div>
   </div>
@@ -597,7 +665,7 @@
         <p id="debtPayInfo" class="rounded-lg bg-slate-50 px-3 py-2 text-slate-700"></p>
         <div>
           <label class="mb-1 block font-medium text-slate-700" for="debtPayAmount">Nominal Bayar (Rp)</label>
-          <input id="debtPayAmount" type="number" min="1" required class="w-full rounded-lg border border-slate-200 px-2.5 py-2" />
+          <input id="debtPayAmount" type="text" inputmode="numeric"  required class="w-full rounded-lg border border-slate-200 px-2.5 py-2 money-input" / placeholder="0">
         </div>
         <div>
           <label class="mb-1 block font-medium text-slate-700" for="debtPayMethod">Metode</label>
@@ -623,9 +691,62 @@
     </div>
   </div>
 
+  <!-- MODAL: Konfirmasi Hapus Artikel Katalog -->
+  <div id="confirmDeleteArtModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-xs rounded-2xl bg-white p-5 shadow-xl text-center">
+      <h3 class="text-sm font-bold text-slate-900">Hapus Artikel Katalog?</h3>
+      <p id="deleteArtText" class="mt-1.5 text-xs text-slate-500">Artikel ini akan dihapus dari katalog &amp; stok.</p>
+      <input type="hidden" id="deleteArtTargetId" />
+      <div class="mt-4 flex gap-2">
+        <button type="button" data-close="confirmDeleteArtModal" class="flex-1 rounded-lg border border-slate-200 py-2 text-xs font-semibold text-slate-700">Batal</button>
+        <button type="button" id="confirmDeleteArtYes" class="flex-1 rounded-lg bg-rose-600 py-2 text-xs font-semibold text-white hover:bg-rose-700">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Lihat Mockup & Ukuran (cm) -->
+  <div id="pusatMockupModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="pmvTitle" class="text-sm font-bold text-slate-900">Mockup &amp; Size Chart</h3>
+        <button type="button" data-close="pusatMockupModal" class="text-xs font-semibold text-slate-500">Tutup</button>
+      </div>
+      <img id="pmvImg" alt="Foto mockup / size chart" class="hidden max-h-[55vh] w-full rounded-xl border border-slate-200 object-contain bg-slate-50" />
+      <div id="pmvNotes" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 whitespace-pre-wrap"></div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = 'saneero_pusat_v1';
-    const STAGES = ['Kain/Potong', 'Jahit', 'Sablon', 'QC & Packing', 'Selesai'];
+    
+    function parseMoney(v) {
+      return Number(String(v == null ? '' : v).replace(/[^\d]/g, '')) || 0;
+    }
+    function formatMoneyStr(v) {
+      const n = parseMoney(v);
+      return n ? n.toLocaleString('id-ID') : '';
+    }
+    function setMoneyVal(id, v) {
+      const el = typeof id === 'string' ? document.getElementById(id) : id;
+      if (!el) return;
+      const n = Number(v || 0);
+      el.value = n > 0 ? Math.round(n).toLocaleString('id-ID') : '';
+    }
+    function bindMoneyInputs(root) {
+      (root || document).querySelectorAll('.money-input').forEach(el => {
+        if (el.dataset.moneyBound) return;
+        el.dataset.moneyBound = '1';
+        el.addEventListener('input', () => {
+          const digits = el.value.replace(/[^\d]/g, '');
+          el.value = digits ? Number(digits).toLocaleString('id-ID') : '';
+        });
+        if (el.value) {
+          const digits = el.value.replace(/[^\d]/g, '');
+          el.value = digits ? Number(digits).toLocaleString('id-ID') : '';
+        }
+      });
+    }
+const STORAGE_KEY = 'saneero_pusat_v1';
+    const STAGES = ['Kain/Potong', 'Jahit (Polos)', 'Proses Sablon', 'Sudah Disablon', 'Selesai (Packing)'];
     const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 
     function daysAgoISO(n) {
@@ -675,9 +796,9 @@
       return {
         config: {
           brandName: 'SANEERO',
-          firebaseUrl: '',
-          driveScriptUrl: '',
-          driveToken: '',
+          firebaseUrl: 'https://saneero-store-default-rtdb.asia-southeast1.firebasedatabase.app',
+          driveScriptUrl: 'https://script.google.com/macros/s/AKfycbxcYmmD3VxnuSlvi-Cr-_dfoEVPZtI_hK3R-KvpovhLYpEyBTiqdurZC2LWBOtoFPvSjw/exec',
+          driveToken: 'staystylish',
           slowDays: 30,
           deadDays: 60,
           lowStockThreshold: 12,
@@ -757,9 +878,18 @@
           { id: 'CF-5', date: daysAgoISO(2), type: 'in', category: 'Pelunasan Bon', note: 'DP Toko Bintang Jaya', method: 'Transfer', amount: 700000 },
           { id: 'CF-6', date: daysAgoISO(1), type: 'out', category: 'Operasional', note: 'Listrik, lakban & plastik packing', method: 'Cash', amount: 280000 }
         ],
+        fabricRolls: 12,
+        fabricLogs: [
+          { id: 'FL-1', date: daysAgoISO(10), rolls: 14, note: 'Cotton Combed 30s (Hitam & Putih)' },
+          { id: 'FL-2', date: daysAgoISO(6), rolls: -2, note: 'Dipakai SPK-01 (Wholesome Black)' }
+        ],
+        rejects: [
+          { id: 'RJ-1', date: daysAgoISO(3), batchId: 'SPK-01', articleName: 'Wholesome (Black)', stage: 'Proses Sablon', qty: 2, reason: 'Sablon miring / retak', note: 'Bagian punggung geser' }
+        ],
         batches: [
-          { id: 'SPK-01', articleId: 'SNR-SS-001', articleName: 'Wholesome (Black)', stage: 'Sablon', vendor: 'Sablon Mitra', targetQty: 120, cost: 4800000, etaDate: daysFromNowISO(4), stockedIn: false },
-          { id: 'SPK-02', articleId: 'SNR-LS-002', articleName: 'DW About Tomorrow (White)', stage: 'Jahit', vendor: 'Konveksi Karya', targetQty: 60, cost: 2850000, etaDate: daysFromNowISO(7), stockedIn: false }
+          { id: 'SPK-01', articleId: 'SNR-SS-001', articleName: 'Wholesome (Black)', stage: 'Proses Sablon', vendor: 'Sablon Mitra', targetQty: 120, activeQty: 118, rejectQty: 2, rollsUsed: 2, cost: 4800000, etaDate: daysFromNowISO(4), stockedIn: false },
+          { id: 'SPK-02', articleId: 'SNR-LS-002', articleName: 'DW About Tomorrow (White)', stage: 'Jahit (Polos)', vendor: 'Konveksi Karya', targetQty: 60, activeQty: 60, rejectQty: 0, rollsUsed: 1, cost: 2850000, etaDate: daysFromNowISO(7), stockedIn: false },
+          { id: 'SPK-03', articleId: 'SNR-SS-003', articleName: 'Contoh: Urban Static (Navy)', stage: 'Sudah Disablon', vendor: 'Sablon Mitra', targetQty: 40, activeQty: 39, rejectQty: 1, rollsUsed: 1, cost: 1650000, etaDate: daysFromNowISO(2), stockedIn: false }
         ]
       };
     }
@@ -769,14 +899,30 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.articles && parsed.config) return parsed;
+          if (parsed && parsed.articles && parsed.config) {
+            if (typeof parsed.fabricRolls !== 'number') parsed.fabricRolls = 12;
+            if (!Array.isArray(parsed.fabricLogs)) parsed.fabricLogs = [];
+            if (!Array.isArray(parsed.rejects)) parsed.rejects = [];
+            if (Array.isArray(parsed.batches)) {
+              parsed.batches.forEach(b => {
+                if (typeof b.activeQty !== 'number') b.activeQty = Number(b.targetQty || 0);
+                if (typeof b.rejectQty !== 'number') b.rejectQty = 0;
+                if (b.stage === 'Sablon') b.stage = 'Proses Sablon';
+                if (b.stage === 'Jahit') b.stage = 'Jahit (Polos)';
+                if (b.stage === 'QC & Packing') b.stage = 'Sudah Disablon';
+                if (b.stage === 'Selesai') b.stage = 'Selesai (Packing)';
+              });
+            }
+            return parsed;
+          }
         }
       } catch (e) {}
       return createDemoState();
     }
 
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try { state._updatedAt = Date.now(); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (typeof scheduleFirebasePush === 'function') scheduleFirebasePush();
     }
 
     let state = loadState();
@@ -939,8 +1085,8 @@
       document.getElementById('kpiBon').textContent = formatRp(totalDebtLeft);
       document.getElementById('kpiBonSub').textContent = `${openDebts.length} nota · ${overdueCount} lewat tempo`;
 
-      const activeBatches = state.batches.filter(b => b.stage !== 'Selesai');
-      const prodPcs = activeBatches.reduce((s, b) => s + Number(b.targetQty || 0), 0);
+      const activeBatches = state.batches.filter(b => b.stage !== 'Selesai (Packing)');
+      const prodPcs = activeBatches.reduce((s, b) => s + Number(b.activeQty ?? b.targetQty ?? 0), 0);
       document.getElementById('kpiProduksi').textContent = `${activeBatches.length} batch`;
       document.getElementById('kpiProduksiSub').textContent = `${prodPcs} pcs diproses`;
 
@@ -1146,9 +1292,10 @@
                 </div>
                 <span class="text-sm font-bold text-slate-900">${tot} pcs</span>
               </div>
-              <div class="mt-2 flex items-baseline gap-2 text-xs">
+              <div class="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs">
                 <span class="font-semibold text-emerald-700">Grosir ${formatRp(a.wholesalePrice)}</span>
-                <span class="text-[11px] text-slate-400">HPP ${formatRp(a.hpp)}</span>
+                <span class="text-[11px] font-medium text-slate-600">Ecer ${formatRp(a.retailRef || 0)}</span>
+                <span class="text-[10px] text-slate-400">HPP ${formatRp(a.hpp)}</span>
               </div>
               <div class="mt-3 grid grid-cols-5 gap-1 text-center text-[10px]">
                 ${SIZES.map(sz => {
@@ -1157,9 +1304,14 @@
                   return `<div class="rounded-lg border py-1 ${cls}"><div class="text-[9px] text-slate-400">${sz}</div><div class="font-bold">${val}</div></div>`;
                 }).join('')}
               </div>
-              <div class="mt-3 pt-2.5 border-t border-slate-100 flex gap-2">
-                <button type="button" data-edit-art="${a.id}" class="edit-art-btn flex-1 rounded-lg border border-slate-200 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Edit / Foto</button>
-                <button type="button" data-sell-art="${a.id}" class="sell-art-btn flex-1 rounded-lg bg-slate-900 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">Jual Grosir</button>
+              <div class="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-slate-100">
+                ${(() => {
+                  const rSum = (state.rejects || []).filter(r => r.batchId === a.id || r.articleId === a.id || (r.articleName || '').toLowerCase().includes(a.name.toLowerCase())).reduce((s, r) => s + Number(r.qty || 0), 0);
+                  return rSum > 0 ? `<span class="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700">Reject: ${rSum} pcs</span>` : '<span class="text-[10px] text-slate-400">Reject: 0 pcs</span>';
+                })()}
+                ${((state.typeTemplates?.[a.type]?.mockupUrl || state.typeTemplates?.[a.type]?.sizeNotes) || a.mockupUrl || a.sizeNotes)
+                  ? `<button type="button" data-p-mk="${a.id}" class="p-mk-btn rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-semibold text-slate-700 hover:bg-slate-100">Mockup / Size (${a.type})</button>`
+                  : '<span class="text-[10px] text-slate-400">Belum ada size chart</span>'}
               </div>
             </div>
           </div>`;
@@ -1167,6 +1319,18 @@
 
       grid.querySelectorAll('.edit-art-btn').forEach(b => b.addEventListener('click', () => openEditArticle(b.dataset.editArt)));
       grid.querySelectorAll('.sell-art-btn').forEach(b => b.addEventListener('click', () => openSaleForArticle(b.dataset.sellArt)));
+      grid.querySelectorAll('.p-mk-btn').forEach(b => b.addEventListener('click', () => {
+        const a = state.articles.find(x => x.id === b.dataset.pMk); if (!a) return;
+        const tpl = state.typeTemplates?.[a.type] || {};
+        const mkUrl = tpl.mockupUrl || a.mockupUrl || '';
+        const mkNotes = tpl.sizeNotes || a.sizeNotes || '';
+        document.getElementById('pmvTitle').textContent = `Mockup & Size Chart — Tipe ${a.type}`;
+        const img = document.getElementById('pmvImg');
+        if (mkUrl) { img.src = mkUrl; img.classList.remove('hidden'); } else { img.classList.add('hidden'); }
+        const notes = document.getElementById('pmvNotes');
+        if (mkNotes) { notes.textContent = mkNotes; notes.classList.remove('hidden'); } else { notes.classList.add('hidden'); }
+        openModal('pusatMockupModal');
+      }));
     }
 
     document.getElementById('catalogSearch').addEventListener('input', renderCatalog);
@@ -1175,14 +1339,7 @@
 
     // Article Modal
     let pendingLocalImg = '';
-    document.getElementById('openArticleModalBtn').addEventListener('click', () => {
-      document.getElementById('articleModalTitle').textContent = 'Tambah Artikel Kaos';
-      document.getElementById('articleForm').reset();
-      document.getElementById('artEditId').value = '';
-      document.getElementById('uploadStatus').classList.add('hidden');
-      pendingLocalImg = '';
-      openModal('articleModal');
-    });
+    let pendingDriveFileId = '';
 
     function openEditArticle(id) {
       const a = state.articles.find(x => x.id === id);
@@ -1193,13 +1350,15 @@
       document.getElementById('artType').value = a.type;
       document.getElementById('artName').value = a.name;
       document.getElementById('artColor').value = a.color;
-      document.getElementById('artHpp').value = a.hpp;
-      document.getElementById('artWholesale').value = a.wholesalePrice;
-      document.getElementById('artRetail').value = a.retailRef || 0;
+      setMoneyVal('artHpp', a.hpp);
+      setMoneyVal('artWholesale', a.wholesalePrice);
+      setMoneyVal('artRetail', a.retailRef || 0);
       document.getElementById('artImageUrl').value = a.imageUrl || '';
       SIZES.forEach(sz => { document.getElementById('st' + sz).value = a.stock?.[sz] || 0; });
       document.getElementById('uploadStatus').classList.add('hidden');
+      document.getElementById('deleteArtFromModalBtn').classList.remove('hidden');
       pendingLocalImg = '';
+      pendingDriveFileId = a.driveFileId || '';
       openModal('articleModal');
     }
 
@@ -1219,7 +1378,7 @@
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify({
                 action: 'upload',
-                token: state.config.driveToken || '',
+                token: state.config.driveToken || 'staystylish',
                 sku: document.getElementById('artSku').value || 'SNR',
                 fileName: file.name,
                 mimeType: file.type || 'image/jpeg',
@@ -1229,6 +1388,7 @@
             const json = await resp.json();
             if (json && json.ok && json.thumbnailUrl) {
               document.getElementById('artImageUrl').value = json.thumbnailUrl;
+              pendingDriveFileId = json.fileId || '';
               st.textContent = 'Berhasil tersimpan di Google Drive.';
               return;
             }
@@ -1253,10 +1413,11 @@
         name: document.getElementById('artName').value.trim(),
         type: document.getElementById('artType').value,
         color: document.getElementById('artColor').value.trim(),
-        hpp: Number(document.getElementById('artHpp').value || 0),
-        wholesalePrice: Number(document.getElementById('artWholesale').value || 0),
-        retailRef: Number(document.getElementById('artRetail').value || 0),
+        hpp: parseMoney(document.getElementById('artHpp').value),
+        wholesalePrice: parseMoney(document.getElementById('artWholesale').value),
+        retailRef: parseMoney(document.getElementById('artRetail').value),
         imageUrl: document.getElementById('artImageUrl').value.trim() || pendingLocalImg || '',
+        driveFileId: pendingDriveFileId || '',
         stock: {
           S: Number(document.getElementById('stS').value || 0),
           M: Number(document.getElementById('stM').value || 0),
@@ -1272,6 +1433,7 @@
           obj.firstStockDate = state.articles[idx].firstStockDate;
           obj.lastRestockDate = state.articles[idx].lastRestockDate;
           if (!obj.imageUrl) obj.imageUrl = state.articles[idx].imageUrl;
+          if (!obj.driveFileId) obj.driveFileId = state.articles[idx].driveFileId || '';
           state.articles[idx] = obj;
         }
         toast('Artikel diperbarui');
@@ -1304,12 +1466,10 @@
       populateArticleSelect('saleArticle');
       if (artId) document.getElementById('saleArticle').value = artId;
       document.getElementById('saleMethod').value = 'Transfer';
-      document.getElementById('salePaid').value = 0;
+      setMoneyVal('salePaid', 0);
       updateSalePreview();
       openModal('saleModal');
     }
-
-    document.getElementById('openSaleModalBtn').addEventListener('click', () => openSaleForArticle());
     document.getElementById('saleArticle').addEventListener('change', updateSalePreview);
     document.getElementById('saleQty').addEventListener('input', updateSalePreview);
 
@@ -1327,7 +1487,7 @@
       const store = document.getElementById('saleStore').value.trim();
       const method = document.getElementById('saleMethod').value;
       const total = art.wholesalePrice * qty;
-      const paidInput = Number(document.getElementById('salePaid').value || 0);
+      const paidInput = parseMoney(document.getElementById('salePaid').value);
       const paid = method === 'Bon/Tempo' ? Math.min(total, paidInput) : total;
       const today = new Date().toISOString().slice(0, 10);
 
@@ -1361,10 +1521,6 @@
     });
 
     // Cash Modal
-    document.getElementById('openCashModalBtn').addEventListener('click', () => {
-      document.getElementById('cashForm').reset();
-      openModal('cashModal');
-    });
     document.getElementById('cashForm').addEventListener('submit', (e) => {
       e.preventDefault();
       state.cashflow.unshift({
@@ -1373,7 +1529,7 @@
         type: document.getElementById('cfType').value,
         method: document.getElementById('cfMethod').value,
         category: document.getElementById('cfCategory').value,
-        amount: Number(document.getElementById('cfAmount').value || 0),
+        amount: parseMoney(document.getElementById('cfAmount').value),
         note: document.getElementById('cfNote').value.trim()
       });
       saveState();
@@ -1392,19 +1548,57 @@
       });
       document.getElementById('opProduksiView').classList.toggle('hidden', opMode !== 'produksi');
       document.getElementById('opBonView').classList.toggle('hidden', opMode !== 'bon');
-      document.getElementById('openBatchModalBtn').classList.toggle('hidden', opMode !== 'produksi');
+      document.getElementById('opActionBtns').classList.toggle('hidden', opMode !== 'produksi');
+
+      // Live Production Inventory Counters (auto-synced from batches + rejects)
+      const polosQty = state.batches.filter(b => b.stage === 'Jahit (Polos)').reduce((s, b) => s + Number(b.activeQty ?? b.targetQty ?? 0), 0);
+      const sablonProsesQty = state.batches.filter(b => b.stage === 'Proses Sablon').reduce((s, b) => s + Number(b.activeQty ?? b.targetQty ?? 0), 0);
+      const sablonDoneQty = state.batches.filter(b => b.stage === 'Sudah Disablon').reduce((s, b) => s + Number(b.activeQty ?? b.targetQty ?? 0), 0);
+      const totalRejectQty = (state.rejects || []).reduce((s, r) => s + Number(r.qty || 0), 0);
+
+      const summaryHtml = `
+        <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+          <div class="rounded-2xl border border-slate-200 bg-white p-3">
+            <p class="text-[11px] font-medium text-slate-500">Stok Kain</p>
+            <p class="mt-1 text-lg font-bold text-slate-900">${Number(state.fabricRolls || 0)} roll</p>
+            <p class="text-[10px] text-slate-400">Siap potong</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-3">
+            <p class="text-[11px] font-medium text-slate-500">Kaos Polos</p>
+            <p class="mt-1 text-lg font-bold text-slate-900">${polosQty} pcs</p>
+            <p class="text-[10px] text-slate-400">Sudah dijahit</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-3">
+            <p class="text-[11px] font-medium text-slate-500">Proses Sablon</p>
+            <p class="mt-1 text-lg font-bold text-amber-700">${sablonProsesQty} pcs</p>
+            <p class="text-[10px] text-slate-400">Sedang dikerjakan</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-3">
+            <p class="text-[11px] font-medium text-slate-500">Sudah Disablon</p>
+            <p class="mt-1 text-lg font-bold text-emerald-700">${sablonDoneQty} pcs</p>
+            <p class="text-[10px] text-slate-400">Siap QC &amp; Packing</p>
+          </div>
+          <div class="rounded-2xl border border-rose-200 bg-rose-50/70 p-3 col-span-2 sm:col-span-1">
+            <p class="text-[11px] font-medium text-rose-700">Kaos Reject</p>
+            <p class="mt-1 text-lg font-bold text-rose-700">${totalRejectQty} pcs</p>
+            <p class="text-[10px] text-rose-600">${(state.rejects || []).length} catatan alasan</p>
+          </div>
+        </div>
+      `;
 
       // Production cards
       const prodEl = document.getElementById('opProduksiView');
-      prodEl.innerHTML = state.batches.map(b => {
+      const cardsHtml = state.batches.map(b => {
         const idx = STAGES.indexOf(b.stage);
-        const done = b.stage === 'Selesai';
+        const done = b.stage === 'Selesai (Packing)';
+        const curQty = Number(b.activeQty ?? b.targetQty ?? 0);
+        const rejQty = Number(b.rejectQty || 0);
         return `
           <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h3 class="text-sm font-bold text-slate-900">${b.id} · ${b.articleName}</h3>
-                <p class="text-[11px] text-slate-500">Vendor: ${b.vendor} · Target ${b.targetQty} pcs · Estimasi ${b.etaDate}</p>
+                <p class="text-[11px] text-slate-500">Vendor: ${b.vendor} · Kain: ${b.rollsUsed || 1} roll · Lolos: <strong class="text-slate-800">${curQty} pcs</strong>${rejQty ? ` · Reject: <strong class="text-rose-600">${rejQty} pcs</strong>` : ''} · ETA ${b.etaDate}</p>
               </div>
               <span class="text-xs font-semibold text-slate-700">${formatRp(b.cost)}</span>
             </div>
@@ -1418,11 +1612,35 @@
             </div>
             <div class="flex justify-end">
               ${done
-                ? '<span class="text-xs font-semibold text-emerald-700">✓ Sudah masuk stok katalog</span>'
-                : `<button type="button" data-adv-batch="${b.id}" class="adv-batch-btn btn-tap rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">Lanjut → ${STAGES[idx + 1]}</button>`}
+                ? `<span class="text-xs font-semibold text-emerald-700">✓ ${curQty} pcs lolos sudah masuk stok katalog</span>`
+                : `<span class="text-[11px] font-medium text-slate-500">Tahap aktif: <strong>${b.stage}</strong> (pantau saja)</span>`}
             </div>
           </div>`;
       }).join('');
+
+      const rejectRows = (state.rejects || []).length
+        ? state.rejects.map(r => `
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-rose-50/60 border border-rose-100 px-3 py-2 text-xs">
+              <div>
+                <span class="font-bold text-rose-800">${r.qty} pcs</span> · <span class="font-semibold text-slate-900">${r.articleName}</span>
+                <span class="text-slate-500">(${r.batchId} · ${r.stage})</span>
+                <div class="text-[11px] text-rose-700">Alasan: ${r.reason}${r.note ? ' — ' + r.note : ''}</div>
+              </div>
+              <span class="text-[10px] text-slate-400">${r.date}</span>
+            </div>`).join('')
+        : '<p class="text-xs text-slate-400">Belum ada catatan kaos reject.</p>';
+
+      const rejectSection = `
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Riwayat Kaos Reject &amp; Alasan</h3>
+            <span class="text-[11px] font-semibold text-rose-700">Total: ${totalRejectQty} pcs</span>
+          </div>
+          <div class="space-y-2">${rejectRows}</div>
+        </div>
+      `;
+
+      prodEl.innerHTML = summaryHtml + cardsHtml + rejectSection;
 
       prodEl.querySelectorAll('.adv-batch-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1430,23 +1648,14 @@
           if (!b) return;
           const nextIdx = STAGES.indexOf(b.stage) + 1;
           if (nextIdx >= STAGES.length) return;
-          b.stage = STAGES[nextIdx];
-          if (b.stage === 'Selesai' && !b.stockedIn) {
-            const art = state.articles.find(a => a.id === b.articleId);
-            if (art) {
-              const perSize = Math.floor(b.targetQty / SIZES.length);
-              SIZES.forEach((sz, i) => {
-                art.stock[sz] = Number(art.stock[sz] || 0) + perSize + (i === 2 ? b.targetQty - perSize * SIZES.length : 0);
-              });
-              art.lastRestockDate = new Date().toISOString().slice(0, 10);
-            }
-            b.stockedIn = true;
-            toast(`${b.id} selesai! ${b.targetQty} pcs otomatis masuk ke stok katalog.`);
-          } else {
-            toast(`${b.id} naik ke tahap ${b.stage}.`);
-          }
-          saveState();
-          renderAll();
+          const curQty = Number(b.activeQty ?? b.targetQty ?? 0);
+          document.getElementById('advBatchId').value = b.id;
+          document.getElementById('advBatchInfo').textContent = `${b.id} (${b.articleName}): ${b.stage} → ${STAGES[nextIdx]} · Stok tahap ini: ${curQty} pcs`;
+          document.getElementById('advRejectQty').value = 0;
+          document.getElementById('advRejectQty').max = curQty;
+          document.getElementById('advRejectNote').value = '';
+          updateAdvPreview();
+          openModal('advanceBatchModal');
         });
       });
 
@@ -1472,7 +1681,7 @@
                 <div class="text-[10px] text-slate-400">Sisa Tagihan</div>
                 <div class="text-sm font-bold ${lunas ? 'text-emerald-700' : 'text-rose-700'}">${formatRp(left)}</div>
               </div>
-              ${lunas ? '' : `<button type="button" data-pay-debt="${d.id}" class="pay-debt-btn btn-tap rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800">Bayar / Cicil</button>`}
+              ${lunas ? '' : `<span class="text-[11px] font-medium text-slate-400">Pelunasan di app Keuangan</span>`}
             </div>
           </div>`;
       }).join('');
@@ -1484,7 +1693,7 @@
           const left = d.total - d.paid;
           document.getElementById('debtPayId').value = d.id;
           document.getElementById('debtPayInfo').textContent = `${d.storeName} · Sisa bon ${formatRp(left)}`;
-          document.getElementById('debtPayAmount').value = left;
+          setMoneyVal('debtPayAmount', left);
           openModal('debtModal');
         });
       });
@@ -1492,22 +1701,103 @@
 
     document.querySelectorAll('.op-mode-btn').forEach(b => b.addEventListener('click', () => { opMode = b.dataset.opMode; renderOperational(); }));
 
-    document.getElementById('openBatchModalBtn').addEventListener('click', () => {
-      populateArticleSelect('btArticle');
-      document.getElementById('btEta').value = daysFromNowISO(10);
-      openModal('batchModal');
+    function updateAdvPreview() {
+      const b = state.batches.find(x => x.id === document.getElementById('advBatchId').value);
+      if (!b) return;
+      const curQty = Number(b.activeQty ?? b.targetQty ?? 0);
+      const rej = Math.max(0, Math.min(curQty, Number(document.getElementById('advRejectQty').value || 0)));
+      const pass = curQty - rej;
+      const nextStage = STAGES[STAGES.indexOf(b.stage) + 1] || 'Selesai';
+      document.getElementById('advPassPreview').textContent = `Otomatis pindah ke ${nextStage}: ${pass} pcs lolos` + (rej > 0 ? ` · ${rej} pcs dicatat ke Kaos Reject` : '');
+    }
+    document.getElementById('advRejectQty').addEventListener('input', updateAdvPreview);
+
+    document.getElementById('advanceBatchForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const b = state.batches.find(x => x.id === document.getElementById('advBatchId').value);
+      if (!b) return;
+      const curQty = Number(b.activeQty ?? b.targetQty ?? 0);
+      const rej = Math.max(0, Math.min(curQty, Number(document.getElementById('advRejectQty').value || 0)));
+      const pass = curQty - rej;
+      const prevStage = b.stage;
+      const nextIdx = STAGES.indexOf(b.stage) + 1;
+      if (nextIdx >= STAGES.length) return;
+
+      if (rej > 0) {
+        if (!Array.isArray(state.rejects)) state.rejects = [];
+        state.rejects.unshift({
+          id: 'RJ-' + Date.now(),
+          date: new Date().toISOString().slice(0, 10),
+          batchId: b.id,
+          articleName: b.articleName,
+          stage: prevStage,
+          qty: rej,
+          reason: document.getElementById('advRejectReason').value,
+          note: document.getElementById('advRejectNote').value.trim()
+        });
+        b.rejectQty = Number(b.rejectQty || 0) + rej;
+      }
+
+      b.activeQty = pass;
+      b.stage = STAGES[nextIdx];
+
+      if (b.stage === 'Selesai (Packing)' && !b.stockedIn) {
+        const art = state.articles.find(a => a.id === b.articleId);
+        if (art && pass > 0) {
+          const perSize = Math.floor(pass / SIZES.length);
+          SIZES.forEach((sz, i) => {
+            art.stock[sz] = Number(art.stock[sz] || 0) + perSize + (i === 2 ? pass - perSize * SIZES.length : 0);
+          });
+          art.lastRestockDate = new Date().toISOString().slice(0, 10);
+        }
+        b.stockedIn = true;
+        toast(`${b.id} selesai! ${pass} pcs lolos masuk katalog` + (rej > 0 ? `, ${rej} pcs reject.` : '.'));
+      } else {
+        toast(`${b.id} pindah ke ${b.stage} (${pass} pcs)` + (rej > 0 ? ` · ${rej} reject dicatat.` : '.'));
+      }
+      saveState();
+      closeModal('advanceBatchModal');
+      renderAll();
+    });
+
+    document.getElementById('fabricForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rolls = Number(document.getElementById('fabRolls').value || 0);
+      const cost = parseMoney(document.getElementById('fabCost').value);
+      const note = document.getElementById('fabNote').value.trim();
+      state.fabricRolls = Number(state.fabricRolls || 0) + rolls;
+      if (!Array.isArray(state.fabricLogs)) state.fabricLogs = [];
+      state.fabricLogs.unshift({ id: 'FL-' + Date.now(), date: new Date().toISOString().slice(0, 10), rolls, note });
+      if (cost > 0) {
+        state.cashflow.unshift({
+          id: 'CF-' + Date.now(), date: new Date().toISOString().slice(0, 10),
+          type: 'out', category: 'Kain & Bahan',
+          note: `Beli kain ${rolls} roll (${note})`, method: 'Transfer', amount: cost
+        });
+      }
+      saveState();
+      closeModal('fabricModal');
+      toast(`+${rolls} roll kain masuk stok.`);
+      renderAll();
     });
 
     document.getElementById('batchForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const art = state.articles.find(x => x.id === document.getElementById('btArticle').value);
       if (!art) return;
-      const cost = Number(document.getElementById('btCost').value || 0);
+      const rollsUsed = Number(document.getElementById('btRolls').value || 0);
+      if (rollsUsed > Number(state.fabricRolls || 0)) {
+        toast(`Stok kain cuma sisa ${Number(state.fabricRolls || 0)} roll.`);
+        return;
+      }
+      const targetQty = Number(document.getElementById('btQty').value || 0);
+      const cost = parseMoney(document.getElementById('btCost').value);
       const id = 'SPK-' + String(state.batches.length + 1).padStart(2, '0');
+      state.fabricRolls = Math.max(0, Number(state.fabricRolls || 0) - rollsUsed);
       state.batches.unshift({
         id, articleId: art.id, articleName: `${art.name} (${art.color})`,
         stage: 'Kain/Potong', vendor: document.getElementById('btVendor').value.trim(),
-        targetQty: Number(document.getElementById('btQty').value || 0),
+        targetQty, activeQty: targetQty, rejectQty: 0, rollsUsed,
         cost, etaDate: document.getElementById('btEta').value, stockedIn: false
       });
       if (cost > 0) {
@@ -1519,7 +1809,7 @@
       }
       saveState();
       closeModal('batchModal');
-      toast(`${id} dibuat & biaya masuk ke pengeluaran.`);
+      toast(`${id} dibuat, ${rollsUsed} roll kain otomatis terpotong.`);
       renderAll();
     });
 
@@ -1527,7 +1817,7 @@
       e.preventDefault();
       const d = state.debts.find(x => x.id === document.getElementById('debtPayId').value);
       if (!d) return;
-      const amt = Math.min(d.total - d.paid, Number(document.getElementById('debtPayAmount').value || 0));
+      const amt = Math.min(d.total - d.paid, parseMoney(document.getElementById('debtPayAmount').value));
       if (amt <= 0) return;
       d.paid += amt;
       d.status = d.paid >= d.total ? 'Lunas' : 'Cicilan';
@@ -1547,7 +1837,7 @@
       const c = state.config;
       document.getElementById('cfgFirebaseUrl').value = c.firebaseUrl || '';
       document.getElementById('cfgDriveUrl').value = c.driveScriptUrl || '';
-      document.getElementById('cfgDriveToken').value = c.driveToken || '';
+      document.getElementById('cfgDriveToken').value = c.driveToken || 'staystylish';
       document.getElementById('cfgSlowDays').value = c.slowDays || 30;
       document.getElementById('cfgDeadDays').value = c.deadDays || 60;
       document.getElementById('cfgLowStock').value = c.lowStockThreshold || 12;
@@ -1662,6 +1952,49 @@
       toast('Data dikembalikan ke contoh demo.');
     });
 
+    function promptDeleteArticle(id) {
+      const a = state.articles.find(x => x.id === id);
+      if (!a) return;
+      document.getElementById('deleteArtTargetId').value = a.id;
+      document.getElementById('deleteArtText').textContent = `Hapus "${a.name} (${a.color})" [${a.id}] dari katalog & stok?` + (a.driveFileId && state.config.driveScriptUrl ? ' Foto di Google Drive juga akan dipindah ke sampah.' : '');
+      openModal('confirmDeleteArtModal');
+    }
+
+    document.getElementById('deleteArtFromModalBtn').addEventListener('click', () => {
+      const id = document.getElementById('artEditId').value;
+      if (!id) return;
+      closeModal('articleModal');
+      promptDeleteArticle(id);
+    });
+
+    document.getElementById('confirmDeleteArtYes').addEventListener('click', async () => {
+      const id = document.getElementById('deleteArtTargetId').value;
+      const idx = state.articles.findIndex(x => x.id === id);
+      if (idx < 0) { closeModal('confirmDeleteArtModal'); return; }
+      const target = state.articles[idx];
+      state.articles.splice(idx, 1);
+      saveState();
+      closeModal('confirmDeleteArtModal');
+      renderAll();
+
+      if (target.driveFileId && state.config.driveScriptUrl) {
+        try {
+          await fetch(state.config.driveScriptUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'delete',
+              token: state.config.driveToken || 'staystylish',
+              fileId: target.driveFileId
+            })
+          });
+          toast(`Artikel "${target.name}" & foto Drive dihapus.`);
+          return;
+        } catch (e) {}
+      }
+      toast(`Artikel "${target.name}" dihapus dari katalog.`);
+    });
+
     function updateConnBadge() {
       const badge = document.getElementById('connBadge');
       const banner = document.getElementById('demoBanner');
@@ -1685,6 +2018,143 @@
     updatePinDots();
     updateConnBadge();
     renderAll();
+  
+    bindMoneyInputs();
+  
+    // ========== REAL-TIME FIREBASE SYNC (SANEERO LIVE) ==========
+    const DEFAULT_FIREBASE_URL = 'https://saneero-store-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const DEFAULT_DRIVE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxcYmmD3VxnuSlvi-Cr-_dfoEVPZtI_hK3R-KvpovhLYpEyBTiqdurZC2LWBOtoFPvSjw/exec';
+    let _fbSyncTimer = null;
+    let _fbLastPushTs = 0;
+    let _fbApplyingRemote = false;
+
+    function getFirebaseEndpoint() {
+      const base = String((state && state.config && state.config.firebaseUrl) || DEFAULT_FIREBASE_URL || '').trim().replace(/\/+$/, '');
+      if (!base) return '';
+      return base + '/saneero_v1.json';
+    }
+
+    function ensureLiveDefaults() {
+      if (!state.config) state.config = {};
+      if (!state.config.firebaseUrl) state.config.firebaseUrl = DEFAULT_FIREBASE_URL;
+      if (!state.config.driveScriptUrl) state.config.driveScriptUrl = DEFAULT_DRIVE_SCRIPT_URL;
+    }
+
+    function setSyncBadge(status, label) {
+      const el = document.getElementById('connBadge');
+      if (!el) return;
+      el.textContent = label || (status === 'live' ? 'Live' : status === 'syncing' ? 'Menyimpan...' : 'Offline');
+      if (status === 'live') {
+        el.className = 'shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800';
+      } else if (status === 'syncing') {
+        el.className = 'shrink-0 rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-semibold text-sky-800';
+      } else {
+        el.className = 'shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800';
+      }
+    }
+
+    async function pushToFirebase() {
+      const ep = getFirebaseEndpoint();
+      if (!ep || _fbApplyingRemote) return;
+      try {
+        setSyncBadge('syncing', 'Menyimpan...');
+        state._updatedAt = Date.now();
+        _fbLastPushTs = state._updatedAt;
+        const res = await fetch(ep, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+        if (res.ok) setSyncBadge('live', 'Terhubung');
+        else setSyncBadge('offline', 'Gagal Sync');
+      } catch (e) {
+        setSyncBadge('offline', 'Offline (Lokal)');
+      }
+    }
+
+    function scheduleFirebasePush() {
+      if (_fbApplyingRemote) return;
+      clearTimeout(_fbSyncTimer);
+      _fbSyncTimer = setTimeout(pushToFirebase, 300);
+    }
+
+    function isUserEditingForm() {
+      const ae = document.activeElement;
+      if (!ae) return false;
+      const tag = ae.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    }
+
+    function applyRemoteState(remote) {
+      if (!remote || typeof remote !== 'object' || !remote.config) return;
+      if (remote._updatedAt && Number(remote._updatedAt) <= Number(_fbLastPushTs)) return;
+      _fbApplyingRemote = true;
+      state = remote;
+      ensureLiveDefaults();
+      if (!Array.isArray(state.articles)) state.articles = [];
+      if (!Array.isArray(state.sales)) state.sales = [];
+      if (!Array.isArray(state.debts)) state.debts = [];
+      if (!Array.isArray(state.cashflow)) state.cashflow = [];
+      if (!Array.isArray(state.batches)) state.batches = [];
+      if (!Array.isArray(state.rejects)) state.rejects = [];
+      if (!Array.isArray(state.fabricInventory)) state.fabricInventory = [];
+      if (!Array.isArray(state.workers)) state.workers = [];
+      if (!Array.isArray(state.productTypes)) state.productTypes = ['Short Sleeve', 'Longsleeve'];
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      _fbApplyingRemote = false;
+      if (!isUserEditingForm()) {
+        if (typeof renderAll === 'function') renderAll();
+        else if (typeof render === 'function') render();
+      }
+      setSyncBadge('live', 'Terhubung');
+    }
+
+    async function initRealtimeSync() {
+      ensureLiveDefaults();
+      const ep = getFirebaseEndpoint();
+      if (!ep) return;
+      try {
+        const res = await fetch(ep);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.config) {
+            applyRemoteState(data);
+          } else {
+            // First-time seed into empty Firebase DB
+            await pushToFirebase();
+          }
+        }
+      } catch (e) {
+        setSyncBadge('offline', 'Offline (Lokal)');
+      }
+
+      // Real-time SSE listener via Firebase REST streaming
+      try {
+        const es = new EventSource(ep);
+        es.addEventListener('put', (ev) => {
+          try {
+            const msg = JSON.parse(ev.data);
+            if (msg && msg.path === '/' && msg.data) applyRemoteState(msg.data);
+          } catch (err) {}
+        });
+        es.onopen = () => setSyncBadge('live', 'Terhubung');
+        es.onerror = () => setSyncBadge('offline', 'Reconnecting...');
+      } catch (e) {}
+
+      // Light backup polling every 12s (keeps mobile browsers synced after sleep)
+      setInterval(async () => {
+        if (document.hidden || isUserEditingForm()) return;
+        try {
+          const r = await fetch(ep);
+          if (r.ok) {
+            const d = await r.json();
+            if (d && d.config && d._updatedAt !== state._updatedAt) applyRemoteState(d);
+          }
+        } catch (e) {}
+      }, 12000);
+    }
+
+    initRealtimeSync();
   </script>
 </body>
 </html>
