@@ -260,6 +260,7 @@
           <button type="button" data-op-mode="produksi" class="op-mode-btn rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm">Produksi (SPK)</button>
           <button type="button" data-op-mode="bon" class="op-mode-btn rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600">Bon Toko</button>
           <button type="button" data-op-mode="pembeli" class="op-mode-btn rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600">Data Pembeli</button>
+          <button type="button" data-op-mode="audit" class="op-mode-btn rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600">Audit Trail</button>
         </div>
         <div id="opActionBtns" class="text-[11px] font-medium text-slate-500">Mode Pantau (Eksekusi di app Produksi &amp; Keuangan)</div>
       </div>
@@ -267,6 +268,7 @@
       <div id="opProduksiView" class="space-y-3"></div>
       <div id="opBonView" class="hidden space-y-3"></div>
       <div id="opPembeliView" class="hidden space-y-3"></div>
+      <div id="opAuditView" class="hidden space-y-3"></div>
     </section>
 
     <!-- TAB: PENGATURAN & BACKUP -->
@@ -333,6 +335,11 @@
               <label class="mb-1 block text-[11px] font-medium text-slate-700" for="cfgPinProduksi">PIN Produksi</label>
               <input id="cfgPinProduksi" type="text" maxlength="6" class="w-full rounded-lg border border-slate-200 px-2.5 py-2 text-xs" />
             </div>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-2.5">
+            <label class="mb-1 block text-[11px] font-semibold text-amber-900" for="cfgBalanceCode">Kode Balancing Stok (Opsional / Kunci Edit Stok)</label>
+            <input id="cfgBalanceCode" type="text" placeholder="Isi sendiri, mis: BAL-SANEERO (kosong = kode bebas)" class="w-full rounded-lg border border-amber-200 bg-white px-2.5 py-2 text-xs uppercase" />
+            <p class="mt-1 text-[10px] text-amber-800">Jika diisi, setiap edit stok di Katalog &amp; Pengawasan Produksi wajib memasukkan kode ini.</p>
           </div>
           <button type="button" id="saveRulesBtn" class="btn-tap rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800">Simpan Ambang &amp; PIN</button>
         </div>
@@ -880,7 +887,7 @@ const STORAGE_KEY = 'saneero_pusat_v1';
           { id: 'CF-5', date: daysAgoISO(2), type: 'in', category: 'Pelunasan Bon', note: 'DP Toko Bintang Jaya', method: 'Transfer', amount: 700000 },
           { id: 'CF-6', date: daysAgoISO(1), type: 'out', category: 'Operasional', note: 'Listrik, lakban & plastik packing', method: 'Cash', amount: 280000 }
         ],
-        fabricRolls: 12,
+        fabricRolls: 0,
         fabricLogs: [
           { id: 'FL-1', date: daysAgoISO(10), rolls: 14, note: 'Cotton Combed 30s (Hitam & Putih)' },
           { id: 'FL-2', date: daysAgoISO(6), rolls: -2, note: 'Dipakai SPK-01 (Wholesome Black)' }
@@ -902,7 +909,7 @@ const STORAGE_KEY = 'saneero_pusat_v1';
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.articles && parsed.config) {
-            if (typeof parsed.fabricRolls !== 'number') parsed.fabricRolls = 12;
+            if (typeof parsed.fabricRolls !== 'number') parsed.fabricRolls = 0;
             if (!Array.isArray(parsed.fabricLogs)) parsed.fabricLogs = [];
             if (!Array.isArray(parsed.rejects)) parsed.rejects = [];
             if (Array.isArray(parsed.batches)) {
@@ -1551,10 +1558,16 @@ const STORAGE_KEY = 'saneero_pusat_v1';
       document.getElementById('opProduksiView').classList.toggle('hidden', opMode !== 'produksi');
       document.getElementById('opBonView').classList.toggle('hidden', opMode !== 'bon');
       document.getElementById('opPembeliView').classList.toggle('hidden', opMode !== 'pembeli');
+      document.getElementById('opAuditView').classList.toggle('hidden', opMode !== 'audit');
       document.getElementById('opActionBtns').classList.toggle('hidden', opMode !== 'produksi');
 
-      // Live Production Inventory Counters (auto-synced from batches + rejects)
-      const polosQty = state.batches.filter(b => b.stage === 'Jahit (Polos)').reduce((s, b) => s + Number(b.activeQty ?? b.targetQty ?? 0), 0);
+      // Live Production Inventory Counters (auto-synced from fabricInventory, plainStock, batches + rejects)
+      const fabInv = Array.isArray(state.fabricInventory) ? state.fabricInventory : [];
+      const plainArr = Array.isArray(state.plainStock) ? state.plainStock : [];
+      const fabTotalRolls = fabInv.reduce((s, f) => s + Number(f.rolls || 0), 0);
+      const fabTotalNominal = fabInv.reduce((s, f) => s + Number(f.rolls || 0) * Number(f.costPerRoll || 0), 0);
+      const polosQty = plainArr.reduce((s, p) => s + Number(p.qty || 0), 0);
+      const polosNominal = plainArr.reduce((s, p) => s + Number(p.qty || 0) * Number(p.costPerPcs || 0), 0);
       const sablonProsesQty = state.batches.filter(b => b.stage === 'Proses Sablon').reduce((s, b) => s + Number(b.activeQty ?? b.targetQty ?? 0), 0);
       const sablonDoneQty = state.batches.filter(b => b.stage === 'Sudah Disablon').reduce((s, b) => s + Number(b.activeQty ?? b.targetQty ?? 0), 0);
       const totalRejectQty = (state.rejects || []).reduce((s, r) => s + Number(r.qty || 0), 0);
@@ -1563,13 +1576,13 @@ const STORAGE_KEY = 'saneero_pusat_v1';
         <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
           <div class="rounded-2xl border border-slate-200 bg-white p-3">
             <p class="text-[11px] font-medium text-slate-500">Stok Kain</p>
-            <p class="mt-1 text-lg font-bold text-slate-900">${Number(state.fabricRolls || 0)} roll</p>
-            <p class="text-[10px] text-slate-400">Siap potong</p>
+            <p class="mt-1 text-lg font-bold text-slate-900">${fabTotalRolls} roll</p>
+            <p class="text-[11px] font-semibold text-emerald-700">${formatRp(fabTotalNominal)}</p>
           </div>
           <div class="rounded-2xl border border-slate-200 bg-white p-3">
-            <p class="text-[11px] font-medium text-slate-500">Kaos Polos</p>
+            <p class="text-[11px] font-medium text-slate-500">Stok Kaos Polos</p>
             <p class="mt-1 text-lg font-bold text-slate-900">${polosQty} pcs</p>
-            <p class="text-[10px] text-slate-400">Sudah dijahit</p>
+            <p class="text-[11px] font-semibold text-emerald-700">${formatRp(polosNominal)}</p>
           </div>
           <div class="rounded-2xl border border-slate-200 bg-white p-3">
             <p class="text-[11px] font-medium text-slate-500">Proses Sablon</p>
@@ -1643,7 +1656,40 @@ const STORAGE_KEY = 'saneero_pusat_v1';
         </div>
       `;
 
-      prodEl.innerHTML = summaryHtml + cardsHtml + rejectSection;
+      const stockValSection = `
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Nilai Stok Bahan &amp; Kaos Polos (Perputaran Modal)</h3>
+              <p class="text-[11px] text-slate-500">Otomatis dari harga/roll kain &amp; HPP/pcs polos yang diatur di app Pengawasan Produksi.</p>
+            </div>
+            <span class="rounded-full bg-slate-900 px-3 py-1 text-xs font-bold text-white">Total: ${formatRp(fabTotalNominal + polosNominal)}</span>
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
+            <div class="space-y-1.5">
+              <div class="flex justify-between font-bold text-slate-700"><span>Stok Kain Roll</span><span>${formatRp(fabTotalNominal)}</span></div>
+              ${fabInv.length ? fabInv.map(f => {
+                const nom = Number(f.rolls || 0) * Number(f.costPerRoll || 0);
+                return `<div class="flex justify-between rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">
+                  <span>${escHtml(f.material)} · ${escHtml(f.color)} (${Number(f.rolls || 0)} roll)</span>
+                  <span class="font-semibold text-slate-900">${Number(f.costPerRoll || 0) > 0 ? formatRp(nom) : 'Belum diisi'}</span>
+                </div>`;
+              }).join('') : '<p class="text-[11px] text-slate-400">Belum ada data stok kain.</p>'}
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex justify-between font-bold text-slate-700"><span>Stok Kaos Polos</span><span>${formatRp(polosNominal)}</span></div>
+              ${plainArr.length ? plainArr.map(p => {
+                const nom = Number(p.qty || 0) * Number(p.costPerPcs || 0);
+                return `<div class="flex justify-between rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">
+                  <span>${escHtml(p.material)} · ${escHtml(p.color)} (${Number(p.qty || 0)} pcs)</span>
+                  <span class="font-semibold text-slate-900">${Number(p.costPerPcs || 0) > 0 ? formatRp(nom) : 'Belum diisi'}</span>
+                </div>`;
+              }).join('') : '<p class="text-[11px] text-slate-400">Belum ada stok kaos polos.</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+      prodEl.innerHTML = summaryHtml + stockValSection + cardsHtml + rejectSection;
 
       prodEl.querySelectorAll('.adv-batch-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1702,6 +1748,7 @@ const STORAGE_KEY = 'saneero_pusat_v1';
       });
 
       renderBuyersView();
+      renderAuditView();
     }
 
     const BUYERS_KEY = 'saneero_pusat_buyers_v1';
@@ -1931,6 +1978,7 @@ const STORAGE_KEY = 'saneero_pusat_v1';
       document.getElementById('cfgPinGudang').value = c.pins?.gudang || '2222';
       document.getElementById('cfgPinKeuangan').value = c.pins?.keuangan || '3333';
       document.getElementById('cfgPinProduksi').value = c.pins?.produksi || '4444';
+      const _bc = document.getElementById('cfgBalanceCode'); if (_bc) _bc.value = c.balanceCode || '';
     }
 
     document.getElementById('saveConnBtn').addEventListener('click', () => {
@@ -1958,6 +2006,7 @@ const STORAGE_KEY = 'saneero_pusat_v1';
       state.config.slowDays = Math.max(1, Number(document.getElementById('cfgSlowDays').value || 30));
       state.config.deadDays = Math.max(state.config.slowDays + 1, Number(document.getElementById('cfgDeadDays').value || 60));
       state.config.lowStockThreshold = Math.max(1, Number(document.getElementById('cfgLowStock').value || 12));
+      const _bci = document.getElementById('cfgBalanceCode'); if (_bci) state.config.balanceCode = _bci.value.trim().toUpperCase();
       state.config.pins = {
         pusat: document.getElementById('cfgPinPusat').value.trim() || '1234',
         gudang: document.getElementById('cfgPinGudang').value.trim() || '2222',
@@ -2186,6 +2235,8 @@ const STORAGE_KEY = 'saneero_pusat_v1';
       if (!Array.isArray(state.fabricInventory)) state.fabricInventory = [];
       if (!Array.isArray(state.workers)) state.workers = [];
       if (!Array.isArray(state.productTypes)) state.productTypes = ['Short Sleeve', 'Longsleeve'];
+      if (!Array.isArray(state.auditTrail)) state.auditTrail = [];
+      if (!Array.isArray(state.plainStock)) state.plainStock = [];
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       _fbApplyingRemote = false;
       if (!isUserEditingForm()) {
@@ -2193,6 +2244,74 @@ const STORAGE_KEY = 'saneero_pusat_v1';
         else if (typeof render === 'function') render();
       }
       setSyncBadge('live', 'Terhubung');
+    }
+
+
+    let auditAppFilter = 'all';
+    let auditSearchQuery = '';
+
+    function renderAuditView() {
+      const wrap = document.getElementById('opAuditView');
+      if (!wrap) return;
+      const all = Array.isArray(state.auditTrail) ? state.auditTrail : [];
+      const q = auditSearchQuery.trim().toLowerCase();
+      const filtered = all.filter(it => {
+        if (auditAppFilter !== 'all' && it.app !== auditAppFilter) return false;
+        if (!q) return true;
+        return [it.code, it.articleId, it.articleName, it.action, it.changes, it.note].some(x => String(x || '').toLowerCase().includes(q));
+      });
+
+      wrap.innerHTML = `
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Audit Trail Perubahan Stok &amp; Artikel</h3>
+              <p class="text-[11px] text-slate-500">Semua edit stok &amp; katalog dari aplikasi Katalog dan Pengawasan Produksi beserta kode perubahan.</p>
+            </div>
+            <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">${all.length} catatan</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1 rounded-lg bg-slate-100 p-1 text-[11px]">
+              ${['all','Katalog','Produksi','Keuangan'].map(f => `<button type="button" data-af="${f}" class="af-btn rounded-md px-2.5 py-1 font-semibold ${auditAppFilter === f ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">${f === 'all' ? 'Semua' : f}</button>`).join('')}
+            </div>
+            <input id="auditSearchInp" type="search" value="${escHtml(auditSearchQuery)}" placeholder="Cari kode, SKU, nama artikel, catatan..." class="min-w-[200px] flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:outline-none" />
+          </div>
+          <div class="space-y-2">
+            ${filtered.length ? filtered.map(it => {
+              const badgeCls = it.app === 'Produksi' ? 'bg-amber-100 text-amber-800' : it.app === 'Keuangan' ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800';
+              return `
+                <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs space-y-1">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                      <span class="rounded px-1.5 py-0.5 text-[10px] font-bold ${badgeCls}">${escHtml(it.app)}</span>
+                      <span class="font-bold text-slate-900">${escHtml(it.action)}</span>
+                      <span class="rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-semibold text-white">Kode: ${escHtml(it.code || '-')}</span>
+                    </div>
+                    <span class="text-[10px] text-slate-500">${escHtml(it.date || '')} ${escHtml(it.time || '')}</span>
+                  </div>
+                  <div class="font-medium text-slate-900">${escHtml(it.articleId)} · ${escHtml(it.articleName)}</div>
+                  <div class="text-[11px] text-slate-700">${escHtml(it.changes)}</div>
+                  ${it.note ? `<div class="text-[10px] text-slate-500">Catatan: ${escHtml(it.note)}</div>` : ''}
+                </div>`;
+            }).join('') : `<div class="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400">${all.length ? 'Tidak ada catatan audit yang cocok.' : 'Belum ada riwayat perubahan stok atau artikel.'}</div>`}
+          </div>
+        </div>
+      `;
+
+      wrap.querySelectorAll('.af-btn').forEach(b => b.addEventListener('click', () => {
+        auditAppFilter = b.dataset.af;
+        renderAuditView();
+      }));
+      const inp = document.getElementById('auditSearchInp');
+      if (inp) {
+        inp.addEventListener('input', () => {
+          auditSearchQuery = inp.value;
+          const pos = inp.selectionStart;
+          renderAuditView();
+          const inp2 = document.getElementById('auditSearchInp');
+          if (inp2) { inp2.focus(); try { inp2.setSelectionRange(pos, pos); } catch (e) {} }
+        });
+      }
     }
 
     function getBuyersEndpoint() {
